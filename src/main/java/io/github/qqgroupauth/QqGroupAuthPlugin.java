@@ -11,12 +11,15 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
     private AuthDatabase database;
     private SessionManager sessions;
     private OneBotClient oneBotClient;
+    private SetupBackend setupBackend;
     private PluginSettings settings;
+    private String setupToken;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         createSecretsFile();
+        this.setupToken = loadSetupToken();
         this.settings = PluginSettings.load(this);
         this.database = new AuthDatabase(this);
         this.database.open();
@@ -29,6 +32,7 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
         getCommand("qga").setExecutor(commands);
 
         getServer().getPluginManager().registerEvents(new AuthListener(this), this);
+        startSetupBackend();
         reconnectOneBot();
         getLogger().info("QQGroupAuth enabled. Database: " + database.getDatabaseFile().getAbsolutePath());
     }
@@ -38,6 +42,9 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
         if (oneBotClient != null) {
             oneBotClient.close();
         }
+        if (setupBackend != null) {
+            setupBackend.stop();
+        }
         if (database != null) {
             database.close();
         }
@@ -46,6 +53,7 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
     public void reloadPlugin() {
         reloadConfig();
         this.settings = PluginSettings.load(this);
+        startSetupBackend();
         reconnectOneBot();
     }
 
@@ -73,6 +81,38 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
         return oneBotClient;
     }
 
+    public String setupToken() {
+        return setupToken;
+    }
+
+    public String setupUrl() {
+        String base = settings.backendPublicUrl == null || settings.backendPublicUrl.isBlank()
+                ? "http://" + settings.backendBindHost + ":" + settings.backendPort
+                : settings.backendPublicUrl;
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base + "/setup?token=" + setupToken;
+    }
+
+    private void startSetupBackend() {
+        if (setupBackend != null) {
+            setupBackend.stop();
+            setupBackend = null;
+        }
+        if (!settings.backendEnabled) {
+            return;
+        }
+        setupBackend = new SetupBackend(this);
+        setupBackend.start();
+        getLogger().info("Setup backend: " + setupUrl());
+        if (settings.backendPublicUrl == null || settings.backendPublicUrl.isBlank()
+                || settings.backendPublicUrl.contains("127.0.0.1")
+                || settings.backendPublicUrl.contains("localhost")) {
+            getLogger().warning("backend.public-url is empty or local-only. Remote users cannot open setup links until you set it to your server IP/domain.");
+        }
+    }
+
     private void createSecretsFile() {
         if (!getDataFolder().exists()) {
             getDataFolder().mkdirs();
@@ -85,11 +125,32 @@ public final class QqGroupAuthPlugin extends JavaPlugin {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         secrets.set("server-secret", Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
+        byte[] setupBytes = new byte[18];
+        new SecureRandom().nextBytes(setupBytes);
+        secrets.set("setup-token", Base64.getUrlEncoder().withoutPadding().encodeToString(setupBytes));
         secrets.set("note", "This file is generated automatically. Do not upload it to a public repository.");
         try {
             secrets.save(secretsFile);
         } catch (IOException e) {
             getLogger().warning("Failed to save secrets.yml: " + e.getMessage());
         }
+    }
+
+    private String loadSetupToken() {
+        File secretsFile = new File(getDataFolder(), "secrets.yml");
+        YamlConfiguration secrets = YamlConfiguration.loadConfiguration(secretsFile);
+        String token = secrets.getString("setup-token", "");
+        if (token == null || token.isBlank()) {
+            byte[] bytes = new byte[18];
+            new SecureRandom().nextBytes(bytes);
+            token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+            secrets.set("setup-token", token);
+            try {
+                secrets.save(secretsFile);
+            } catch (IOException e) {
+                getLogger().warning("Failed to update setup-token: " + e.getMessage());
+            }
+        }
+        return token;
     }
 }

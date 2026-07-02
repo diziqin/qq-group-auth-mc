@@ -1,5 +1,5 @@
 name: QQGroupAuth
-version: 0.1.0
+version: 0.2.0
 main: io.github.qqgroupauth.QqGroupAuthPlugin
 api-version: '1.21'
 author: qq-group-auth contributors
@@ -16,7 +16,7 @@ commands:
     usage: /logout
   qga:
     description: QQGroupAuth admin command.
-    usage: /qga <status|reload|confirm>
+    usage: /qga <status|setup|reload|confirm>
 permissions:
   qqgroupauth.admin:
     description: Allows QQGroupAuth admin commands.

@@ -6,7 +6,7 @@
 
     <groupId>io.github.qqgroupauth</groupId>
     <artifactId>qq-group-auth-mc</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <name>QQ Group Auth MC</name>
     <description>Minecraft login/register plugin with QQ group verification via OneBot.</description>
 

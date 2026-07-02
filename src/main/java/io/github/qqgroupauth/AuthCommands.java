@@ -122,6 +122,12 @@ public final class AuthCommands implements CommandExecutor {
             Text.sendRaw(plugin, sender, "&aReloaded config and reconnected OneBot.");
             return true;
         }
+        if ("setup".equalsIgnoreCase(args[0])) {
+            Text.sendRaw(plugin, sender, "&aSetup URL:");
+            Text.sendRaw(plugin, sender, "&b" + plugin.setupUrl());
+            Text.sendRaw(plugin, sender, "&7If this contains 127.0.0.1 or 0.0.0.0, set backend.public-url in config.yml to your server IP/domain.");
+            return true;
+        }
         if ("confirm".equalsIgnoreCase(args[0])) {
             if (args.length < 4) {
                 Text.sendRaw(plugin, sender, "&eUsage: /qga confirm <code> <qq> <group>");
@@ -130,7 +136,7 @@ public final class AuthCommands implements CommandExecutor {
             confirmManually(sender, args[1], args[2], args[3]);
             return true;
         }
-        Text.sendRaw(plugin, sender, "&e/qga status | /qga reload | /qga confirm <code> <qq> <group>");
+        Text.sendRaw(plugin, sender, "&e/qga status | /qga setup | /qga reload | /qga confirm <code> <qq> <group>");
         return true;
     }
 

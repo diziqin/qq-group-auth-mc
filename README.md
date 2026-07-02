@@ -35,11 +35,18 @@
 
 ## 安装
 
-1. 在 GitHub Releases 下载 `QQGroupAuth-0.1.0.jar`。
+1. 在 GitHub Releases 下载 `QQGroupAuth-0.2.0.jar`。
 2. 放进服务器 `plugins/` 文件夹。
-3. 启动一次服务器。
-4. 关闭服务器。
-5. 编辑：
+3. 启动服务器。
+4. 控制台或 OP 输入：
+
+```text
+/qga setup
+```
+
+5. 打开提示里的设置链接，填写 OneBot 地址和 QQ 群号。
+
+插件也会自动创建配置文件：
 
 ```text
 plugins/QQGroupAuth/config.yml
@@ -47,22 +54,35 @@ plugins/QQGroupAuth/config.yml
 
 ## 配置 QQ 机器人
 
-先启动 NapCat 或其他 OneBot 框架。
+先启动 NapCat、Lagrange 或其他 OneBot v11 框架。
 
-然后改 `config.yml`：
+最简单方式是打开 `/qga setup` 给出的网页，填写：
+
+- OneBot WebSocket 地址
+- Access Token，没有就留空
+- 允许验证的 QQ 群号
+
+如果你想手动改配置，也可以编辑 `config.yml`：
 
 ```yaml
 onebot:
   enabled: true
-  ws-url: "ws://127.0.0.1:3001"
+  ws-url: "ws://你的机器人服务器IP:3001"
   access-token: ""
   allowed-group-ids:
     - "123456789"
+
+backend:
+  public-url: "http://你的MC服务器IP:8765"
 ```
 
-把 `123456789` 换成你的 QQ 群号。
+注意：如果 OneBot 框架不在 Minecraft 服务端同一台机器，`ws-url` 不能写 `127.0.0.1`。`127.0.0.1` 只代表“当前这台机器自己”。
 
-然后重启服务器。
+保存后输入：
+
+```text
+/qga reload
+```
 
 控制台看到类似日志就说明连接成功：
 
@@ -110,6 +130,12 @@ qqgroupauth.admin
 /qga status
 ```
 
+打开网页设置：
+
+```text
+/qga setup
+```
+
 重载配置并重连机器人：
 
 ```text
@@ -138,6 +164,19 @@ plugins/QQGroupAuth/secrets.yml
 
 `secrets.yml` 是插件自动生成的密钥文件。个人服直接用默认即可。不要上传到 GitHub。
 
+内置设置后端默认监听：
+
+```text
+0.0.0.0:8765
+```
+
+如果你要让远程浏览器打开设置页，请在 `config.yml` 里设置：
+
+```yaml
+backend:
+  public-url: "http://你的服务器IP:8765"
+```
+
 ## 安全提醒
 
 - 用户密码不会明文保存。
@@ -145,6 +184,12 @@ plugins/QQGroupAuth/secrets.yml
 - 不要把 `auth.db`、`config.yml`、`secrets.yml` 发到公开仓库。
 - 机器人账号不要用主号。
 - 不要高频刷群消息，避免 QQ 风控。
+
+## 关于内置机器人
+
+插件已经内置 OneBot 连接和配置后端，但 QQ 登录协议本身仍需要 NapCat、Lagrange、LLOneBot 这类 OneBot 框架提供登录二维码。
+
+也就是说，服主不需要自己写机器人代码，只需要启动一个 OneBot 框架，扫码登录后在 `/qga setup` 页面填地址和群号即可。
 
 ## 编译
 
@@ -157,13 +202,13 @@ mvn package
 生成的 jar 在：
 
 ```text
-target/qq-group-auth-mc-0.1.0.jar
+target/qq-group-auth-mc-0.2.0.jar
 ```
 
 本仓库本地构建后也会放一份方便使用的文件：
 
 ```text
-dist/QQGroupAuth-0.1.0.jar
+dist/QQGroupAuth-0.2.0.jar
 ```
 
 ## License
