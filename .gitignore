@@ -6,5 +6,5 @@ dist/
 *.log
 plugins/
 data/
-config.yml
-secrets.yml
+/config.yml
+/secrets.yml
