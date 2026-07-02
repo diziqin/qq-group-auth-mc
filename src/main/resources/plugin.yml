@@ -1,0 +1,23 @@
+name: QQGroupAuth
+version: 0.1.0
+main: io.github.qqgroupauth.QqGroupAuthPlugin
+api-version: '1.21'
+author: qq-group-auth contributors
+description: Login/register plugin with QQ group verification via OneBot.
+commands:
+  register:
+    description: Start QQ group verified registration.
+    usage: /register <password>
+  login:
+    description: Login with your password.
+    usage: /login <password>
+  logout:
+    description: Logout.
+    usage: /logout
+  qga:
+    description: QQGroupAuth admin command.
+    usage: /qga <status|reload|confirm>
+permissions:
+  qqgroupauth.admin:
+    description: Allows QQGroupAuth admin commands.
+    default: op

@@ -1,0 +1,10 @@
+target/
+dist/
+.idea/
+.vscode/
+*.iml
+*.log
+plugins/
+data/
+config.yml
+secrets.yml
