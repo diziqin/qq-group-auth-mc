@@ -35,7 +35,7 @@
 
 ## 安装
 
-1. 在 GitHub Releases 下载 `QQGroupAuth-0.2.0.jar`。
+1. 在 GitHub Releases 下载 `QQGroupAuth-MC-1.21.11-0.2.1.jar`。
 2. 放进服务器 `plugins/` 文件夹。
 3. 启动服务器。
 4. 控制台或 OP 输入：
@@ -202,13 +202,13 @@ mvn package
 生成的 jar 在：
 
 ```text
-target/qq-group-auth-mc-0.2.0.jar
+target/qq-group-auth-mc-0.2.1.jar
 ```
 
 本仓库本地构建后也会放一份方便使用的文件：
 
 ```text
-dist/QQGroupAuth-0.2.0.jar
+dist/QQGroupAuth-MC-1.21.11-0.2.1.jar
 ```
 
 ## License

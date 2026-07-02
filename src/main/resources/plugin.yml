@@ -1,5 +1,5 @@
 name: QQGroupAuth
-version: 0.2.0
+version: 0.2.1
 main: io.github.qqgroupauth.QqGroupAuthPlugin
 api-version: '1.21'
 author: qq-group-auth contributors
